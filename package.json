@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/vue-query": "^5.92.9",
+    "@tanstack/vue-table": "^8.21.3",
     "axios": "^1.13.2",
     "pinia": "^3.0.4",
     "primeicons": "^7.0.0",
