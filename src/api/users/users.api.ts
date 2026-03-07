@@ -1,30 +1,15 @@
 import apiClient from '@/libs/api/client';
-import { usersApiMock } from './users.api.mock';
-import type {
-  User,
-  CreateUserDto,
-  UpdateUserDto,
-  GetUsersParams,
-  GetUsersResponse,
-} from './users.types';
+import type { User, CreateUserDto, UpdateUserDto } from './users.types';
 
-export type {
-  User,
-  CreateUserDto,
-  UpdateUserDto,
-  GetUsersParams,
-  GetUsersResponse,
-};
+export type { User, CreateUserDto, UpdateUserDto };
 
-const USE_MOCK_API = true;
-
-const usersApiReal = {
-  getUsers: async (params?: GetUsersParams): Promise<GetUsersResponse> => {
-    const response = await apiClient.get<GetUsersResponse>('/users', { params });
+export const usersApi = {
+  getUsers: async (): Promise<User[]> => {
+    const response = await apiClient.get<User[]>('/users');
     return response.data;
   },
 
-  getUserById: async (id: string): Promise<User> => {
+  getUserById: async (id: number): Promise<User> => {
     const response = await apiClient.get<User>(`/users/${id}`);
     return response.data;
   },
@@ -34,14 +19,12 @@ const usersApiReal = {
     return response.data;
   },
 
-  updateUser: async (id: string, data: UpdateUserDto): Promise<User> => {
+  updateUser: async (id: number, data: UpdateUserDto): Promise<User> => {
     const response = await apiClient.patch<User>(`/users/${id}`, data);
     return response.data;
   },
 
-  deleteUser: async (id: string): Promise<void> => {
+  deleteUser: async (id: number): Promise<void> => {
     await apiClient.delete(`/users/${id}`);
   },
 };
-
-export const usersApi = USE_MOCK_API ? usersApiMock : usersApiReal;

@@ -1,9 +1,9 @@
 import { createApp } from "vue";
 import "./style.css";
-import App from "./App.vue";
+import App from "./app.vue";
 import { router } from "./router";
 import { VueQueryPlugin } from "@tanstack/vue-query";
-import { queryClient } from "./libs/query/queryClient";
+import { queryClient } from "./libs/query/query-client";
 import { createPinia } from "pinia";
 
 const app = createApp(App);

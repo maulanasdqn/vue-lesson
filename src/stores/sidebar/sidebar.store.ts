@@ -1,6 +1,7 @@
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-export const useSidebarCollapse = () => {
+export const useSidebarStore = defineStore('sidebar', () => {
   const isCollapsed = ref(false);
 
   const toggle = () => {
@@ -15,10 +16,5 @@ export const useSidebarCollapse = () => {
     isCollapsed.value = false;
   };
 
-  return {
-    isCollapsed,
-    toggle,
-    collapse,
-    expand,
-  };
-};
+  return { isCollapsed, toggle, collapse, expand };
+});

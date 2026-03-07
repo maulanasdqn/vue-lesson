@@ -1,33 +1,20 @@
 export interface User {
-  id: string;
+  id: number;
   name: string;
-  email?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  username: string;
+  email: string;
+  phone: string;
+  website: string;
 }
 
 export interface CreateUserDto {
   name: string;
-  email?: string;
+  username: string;
+  email: string;
 }
 
 export interface UpdateUserDto {
   name?: string;
+  username?: string;
   email?: string;
-}
-
-export interface GetUsersParams {
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  search?: string;
-}
-
-export interface GetUsersResponse {
-  data: User[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
 }

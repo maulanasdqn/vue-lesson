@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { usersApi, type User, type CreateUserDto, type UpdateUserDto } from '@/api/users';
-import { queryKeys } from '@/libs/query/queryKeys';
+import { queryKeys } from '@/libs/query/query-keys';
+import { toast } from 'vue-sonner';
 
 export const useCreateUser = () => {
   const queryClient = useQueryClient();
@@ -9,6 +10,10 @@ export const useCreateUser = () => {
     mutationFn: (data: CreateUserDto) => usersApi.createUser(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+      toast.success('User created successfully');
+    },
+    onError: () => {
+      toast.error('Failed to create user');
     },
   });
 };
@@ -17,11 +22,15 @@ export const useUpdateUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateUserDto }) =>
+    mutationFn: ({ id, data }: { id: number; data: UpdateUserDto }) =>
       usersApi.updateUser(id, data),
     onSuccess: (data, variables) => {
       queryClient.setQueryData(queryKeys.users.detail(variables.id), data);
       queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+      toast.success('User updated successfully');
+    },
+    onError: () => {
+      toast.error('Failed to update user');
     },
   });
 };
@@ -30,10 +39,14 @@ export const useDeleteUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => usersApi.deleteUser(id),
+    mutationFn: (id: number) => usersApi.deleteUser(id),
     onSuccess: (_, deletedId) => {
       queryClient.removeQueries({ queryKey: queryKeys.users.detail(deletedId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+      toast.success('User deleted successfully');
+    },
+    onError: () => {
+      toast.error('Failed to delete user');
     },
     onMutate: async (deletedId) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.users.lists() });
@@ -44,24 +57,16 @@ export const useDeleteUser = () => {
 
       queryClient.setQueriesData(
         { queryKey: queryKeys.users.lists() },
-        (old: any) => {
+        (old: User[] | undefined) => {
           if (!old) return old;
-          return {
-            ...old,
-            data: old.data?.filter((user: User) => user.id !== deletedId) || [],
-            total: old.total ? old.total - 1 : 0,
-          };
+          return old.filter((user) => user.id !== deletedId);
         }
       );
 
       return { previousUsers };
     },
-    onError: (_error, _deletedId, context) => {
-      if (context?.previousUsers) {
-        context.previousUsers.forEach(([queryKey, data]) => {
-          queryClient.setQueryData(queryKey, data);
-        });
-      }
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
     },
   });
 };

@@ -1,6 +1,6 @@
 import { ref } from "vue";
 
-export const useSidebarComposables = () => {
+export const useSidebarItems = () => {
   const sidebarItems = ref([
     {
       id: 1,

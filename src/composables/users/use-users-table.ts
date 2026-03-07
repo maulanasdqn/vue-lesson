@@ -5,16 +5,21 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getPaginationRowModel,
+  getFilteredRowModel,
   type ColumnDef,
   type SortingState,
   type PaginationState,
 } from '@tanstack/vue-table';
 import type { User } from '@/api/users';
-import { createSortableColumn } from '@/libs/table/columnHelpers';
-import { useTableUrlState } from '@/composables/table/useTableUrlState';
+import { createSortableColumn } from '@/libs/table/column-helpers';
+import { useTableUrlState } from '@/composables/table/use-table-url-state';
+import { useUsersStore } from '@/stores/users/users.store';
+import { storeToRefs } from 'pinia';
 
 export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
   const { getPaginationState, getSortingState, updateUrl, urlState } = useTableUrlState();
+  const usersStore = useUsersStore();
+  const { searchQuery } = storeToRefs(usersStore);
 
   const sorting = ref<SortingState>(getSortingState());
   const pagination = ref<PaginationState>(getPaginationState());
@@ -22,6 +27,13 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
   const columns = computed<ColumnDef<User>[]>(() => [
     createSortableColumn<User>('id', 'ID'),
     createSortableColumn<User>('name', 'Name'),
+    createSortableColumn<User>('username', 'Username'),
+    createSortableColumn<User>('email', 'Email'),
+    {
+      accessorKey: 'phone',
+      header: 'Phone',
+      enableSorting: false,
+    },
     {
       id: 'actions',
       header: 'Action',
@@ -42,10 +54,12 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    globalFilterFn: 'includesString',
     onSortingChange: (updater) => {
       sorting.value =
         typeof updater === 'function' ? updater(sorting.value) : updater;
-      
+
       const newSorting = sorting.value[0];
       if (newSorting) {
         updateUrl({
@@ -62,7 +76,7 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
     onPaginationChange: (updater) => {
       pagination.value =
         typeof updater === 'function' ? updater(pagination.value) : updater;
-      
+
       updateUrl({
         page: pagination.value.pageIndex + 1,
         pageSize: pagination.value.pageSize,
@@ -74,6 +88,9 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
       },
       get pagination() {
         return pagination.value;
+      },
+      get globalFilter() {
+        return searchQuery.value;
       },
     },
   });
@@ -105,18 +122,10 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
   const currentPage = computed(() => pagination.value.pageIndex + 1);
   const pageSize = computed(() => pagination.value.pageSize);
   const totalPages = computed(() => table.getPageCount());
-  const totalRows = computed(() => table.getRowCount());
+  const totalRows = computed(() => table.getFilteredRowModel().rows.length);
 
   const goToPage = (page: number) => {
     table.setPageIndex(page - 1);
-  };
-
-  const nextPage = () => {
-    table.nextPage();
-  };
-
-  const previousPage = () => {
-    table.previousPage();
   };
 
   const setPageSize = (size: number) => {
@@ -133,8 +142,6 @@ export const useUsersTable = (users: MaybeRefOrGetter<User[]>) => {
     totalPages,
     totalRows,
     goToPage,
-    nextPage,
-    previousPage,
     setPageSize,
   };
 };

@@ -1,14 +1,16 @@
 import { computed } from 'vue';
-import { useUsers } from './useUsersQuery';
-import { useDeleteUser } from './useUserMutations';
-import { useUsersTable } from './useUsersTable';
-import { useModal } from '@/composables/modal/useModal';
+import { useUsers } from './use-users-query';
+import { useDeleteUser } from './use-user-mutations';
+import { useUsersTable } from './use-users-table';
+import { useModal } from '@/composables/modal/use-modal';
+import { useUsersStore } from '@/stores/users/users.store';
 import type { User } from '@/api/users';
 
 export const useUsersPage = () => {
   const { data: usersData, isLoading, isError, error } = useUsers();
+  const usersStore = useUsersStore();
 
-  const users = computed(() => usersData.value?.data || []);
+  const users = computed(() => usersData.value || []);
 
   const {
     table,
@@ -33,6 +35,10 @@ export const useUsersPage = () => {
     );
   };
 
+  const handleSearch = (query: string) => {
+    usersStore.setSearch(query);
+  };
+
   return {
     users,
     table,
@@ -46,5 +52,7 @@ export const useUsersPage = () => {
     isError,
     error,
     handleDelete,
+    handleSearch,
+    searchQuery: usersStore.searchQuery,
   };
 };
